@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9053e39e396cbf14e9b3e48d64590379, type: 3}
+  m_Name: DefaultHero
+  m_EditorClassIdentifier: 
+  <Image>k__BackingField: {fileID: 21300000, guid: dae015489ce33724c824a1abfebd04f1,
+    type: 3}
+  <Health>k__BackingField: 4
+  <Deck>k__BackingField:
+  - {fileID: 11400000, guid: f14eab4959cb5d74f84c78a32584fb5a, type: 2}
+  - {fileID: 11400000, guid: 445c58d6c7ea5524595e1ad2a848dfea, type: 2}
+  - {fileID: 11400000, guid: 445c58d6c7ea5524595e1ad2a848dfea, type: 2}
+  - {fileID: 11400000, guid: 7461029b58eea644eb7e3400f2c4b048, type: 2}
+  - {fileID: 11400000, guid: 7461029b58eea644eb7e3400f2c4b048, type: 2}
+  - {fileID: 11400000, guid: e72ac5a2a5c9fb042bbc5f35a45b4444, type: 2}
+  - {fileID: 11400000, guid: 2a967c3a9b926de49b37f443865fabc8, type: 2}
+  - {fileID: 11400000, guid: 2a967c3a9b926de49b37f443865fabc8, type: 2}
+  - {fileID: 11400000, guid: aee7620f51a66fe40851898940c8f84b, type: 2}
+  - {fileID: 11400000, guid: aee7620f51a66fe40851898940c8f84b, type: 2}
