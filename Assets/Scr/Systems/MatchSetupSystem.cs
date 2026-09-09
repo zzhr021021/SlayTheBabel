@@ -16,5 +16,6 @@ public class MatchSetupSystem : MonoBehaviour
         PerkSystem.Instance.AddPerk(new Perk(perkData));
         DrawCardsGA drawCardsGA = new(5);
         ActionSystem.Instance.Perform(drawCardsGA);
+        ManaSystem.Instance.Setup();
     }
 }

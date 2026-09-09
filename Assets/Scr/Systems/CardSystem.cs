@@ -77,10 +77,12 @@ public class CardSystem : Singleton<CardSystem>
         CardView cardView = handView.RemoveCard(playCardGA.Card);
         if(playCardGA.Card.IsDeplete)
         {
-            StartCoroutine(cardView.SetMaterialToDissolve(3f));
-            yield return new WaitForSeconds(3f);
+            yield return BurnCard(cardView, 3f);
         }
-        yield return DiscardCard(cardView);
+        else
+        {
+            yield return DiscardCard(cardView);
+        }
 
         SpendManaGA spendManaGA = new(playCardGA.Card.Mana);
         ActionSystem.Instance.AddReaction(spendManaGA);
@@ -131,10 +133,9 @@ public class CardSystem : Singleton<CardSystem>
         yield return tween.WaitForCompletion();
         Destroy(cardView.gameObject);
     }
-    private IEnumerator BurnCard(CardView cardView)
+    private IEnumerator BurnCard(CardView cardView, float duration = 2f)
     {
-        StartCoroutine(cardView.SetMaterialToDissolve(2f));
-        yield return new WaitForSeconds(2f);
+        yield return cardView.SetMaterialToDissolve(duration);
         Destroy(cardView.gameObject);
     }
 }

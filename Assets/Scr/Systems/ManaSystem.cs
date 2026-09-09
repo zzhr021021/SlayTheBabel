@@ -19,6 +19,13 @@ public class ManaSystem : Singleton<ManaSystem>
         ActionSystem.DetachPerformer<RefillManaGA>();
         ActionSystem.UnSubscribeReaction<EnemyTurnGA>(EnemyTurnPostReactions, ReactionTiming.POST);
     }
+
+    public void Setup()
+    {
+        currentMana = MAX_MANA;
+        manaUI.UpdateManaText(MAX_MANA, MAX_MANA);
+    }
+
     public bool HasEnoughMana(int manaCost)
     {
         return currentMana >= manaCost;
@@ -26,13 +33,13 @@ public class ManaSystem : Singleton<ManaSystem>
     private IEnumerator SpendManaPerformer(SpendManaGA spendManaGA)
     {
         currentMana -= spendManaGA.Amount;
-        manaUI.UpdateManaText(currentMana);
+        manaUI.UpdateManaText(currentMana, MAX_MANA);
         yield return null;
     }
     private IEnumerator RefillManaPerformer(RefillManaGA refillManaGA)
     {
         currentMana = MAX_MANA;
-        manaUI.UpdateManaText(currentMana);
+        manaUI.UpdateManaText(currentMana, MAX_MANA);
         yield return null;
     }
 

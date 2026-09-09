@@ -5,8 +5,8 @@ using TMPro;
 public class ManaUI : MonoBehaviour
 {
     [SerializeField] private TMP_Text mana;
-    public void UpdateManaText(int currentMana)
+    public void UpdateManaText(int currentMana, int maxMana)
     {
-        mana.text = currentMana.ToString();
+        mana.text = currentMana.ToString() + "/" + maxMana.ToString();
     }
 }
