@@ -8,9 +8,20 @@ public class CardSystem : Singleton<CardSystem>
     [SerializeField] private HandView handView;
     [SerializeField] private Transform drawPilePoint;
     [SerializeField] private Transform discardPilePoint;
+    private const int MAX_HAND_SIZE = 10;
+
     private readonly List<Card> drawPile = new();
     private readonly List<Card> discardPile = new();
+    private readonly List<Card> depletePile = new();
     private readonly List<Card> hand  = new();
+
+    [SerializeField] private CardPileUI DrawCardPileUI;
+    [SerializeField] private CardPileUI DiscardCardPileUI;
+    [SerializeField] private CardPileUI DepleteCardPileUI;
+
+    [SerializeField] private Camera captureCamera;
+
+
     void OnEnable()
     {
         ActionSystem.AttachPerformer<DrawCardsGA>(DrawCardsPerformer);
@@ -30,28 +41,43 @@ public class CardSystem : Singleton<CardSystem>
 
     public void Setup(List<CardData> deckData)
     {
+        Debug.Log("start setup");
+        Debug.Log(deckData.Count);
+        drawPile.Clear();
+        discardPile.Clear();
+        depletePile.Clear();
+        hand.Clear();
+
         foreach(var cardData in deckData)
         {
+            Debug.Log("start foreach");
             Card card = new(cardData);
             drawPile.Add(card);
         }
+        UpdateCardPileUI();
     }
     // performers
     private IEnumerator DrawCardsPerformer(DrawCardsGA drawCardsGA)
     {
-        int actualAmount = Mathf.Min(drawCardsGA.Amount, drawPile.Count);
-        int notDrawnAmount = drawCardsGA.Amount - actualAmount;
-        for(int i = 0;i < actualAmount; i++)
+        for (int i = 0; i < drawCardsGA.Amount; i++)
         {
-            yield return DrawCard();
-        }
-        if(notDrawnAmount > 0)
-        {
-            RefillDeck();
-            for(int i = 0;i < notDrawnAmount; i++)
+            if (hand.Count >= MAX_HAND_SIZE)
             {
-                yield return DrawCard();
+                // TODO trigger note
+                yield break;
             }
+
+            if (drawPile.Count == 0)
+            {
+                RefillDeck();
+            }
+
+            if (drawPile.Count == 0)
+            {
+                yield break;
+            }
+
+            yield return DrawCard();
         }
     }
     // if card is void, deplete it instead of discarding
@@ -62,7 +88,7 @@ public class CardSystem : Singleton<CardSystem>
             CardView cardView = handView.RemoveCard(card);
             if(card.IsVoid)
             {
-                yield return BurnCard(cardView);
+                yield return BurnCard(cardView, true);
             }
             else
             {
@@ -77,7 +103,7 @@ public class CardSystem : Singleton<CardSystem>
         CardView cardView = handView.RemoveCard(playCardGA.Card);
         if(playCardGA.Card.IsDeplete)
         {
-            yield return BurnCard(cardView, 3f);
+            yield return BurnCard(cardView, true, 3f);
         }
         else
         {
@@ -116,26 +142,41 @@ public class CardSystem : Singleton<CardSystem>
     private IEnumerator DrawCard()
     {
         Card card = drawPile.Draw();
+        UpdateCardPileUI();
         hand.Add(card);
         CardView cardView = CardViewCreator.Instance.CreateCardView(card, drawPilePoint.position, drawPilePoint.rotation);
         yield return handView.AddCard(cardView);
     }
     void RefillDeck()
     {
+        // TODO add a wash algorithm
         drawPile.AddRange(discardPile);
         discardPile.Clear();
+        UpdateCardPileUI();
     }
     private IEnumerator DiscardCard(CardView cardView)
     {
         discardPile.Add(cardView.Card);
+        UpdateCardPileUI();
         cardView.transform.DOScale(Vector3.zero, 0.15f);
         Tween tween = cardView.transform.DOMove(discardPilePoint.position, 0.15f);
         yield return tween.WaitForCompletion();
         Destroy(cardView.gameObject);
     }
-    private IEnumerator BurnCard(CardView cardView, float duration = 2f)
+    private IEnumerator BurnCard(CardView cardView, bool addToDepletePile, float duration = 2f)
     {
-        yield return cardView.SetMaterialToDissolve(duration);
+        if(addToDepletePile)
+        {
+            depletePile.Add(cardView.Card);
+            UpdateCardPileUI();
+        }
+        yield return cardView.BurnCardAnimation(duration);
         Destroy(cardView.gameObject);
+    }
+    private void UpdateCardPileUI()
+    {
+        DrawCardPileUI.UpdateCardCountText(drawPile.Count);
+        DiscardCardPileUI.UpdateCardCountText(discardPile.Count);
+        DepleteCardPileUI.UpdateCardCountText(depletePile.Count);
     }
 }

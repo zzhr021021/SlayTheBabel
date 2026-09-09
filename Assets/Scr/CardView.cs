@@ -20,6 +20,18 @@ public class CardView : MonoBehaviour
     private Vector3 dragStartPosition;
     private Quaternion dragStartRotation;
 
+    [Header("Burn")]
+    [SerializeField] private Camera captureCamera;
+    [SerializeField] private SpriteRenderer burnSurface;
+    [SerializeField] private Material burnMaterialTemplate;
+    [SerializeField] private ParticleSystem burnParticles;
+    private Material burnMaterial;
+
+    private static readonly int DissolveAmountId =
+        Shader.PropertyToID("_DissolveAmount");
+    private static readonly int MainTexId =
+        Shader.PropertyToID("_MainTex");
+
     public void Setup(Card card)
     {
         Card = card;
@@ -28,19 +40,12 @@ public class CardView : MonoBehaviour
         mana.text = card.Mana.ToString();
         imageSR.sprite = card.Image;
 
-        Texture2D cardBackTexture = new Texture2D(600, 720);
-        // random set pixels
-        for (int x = 0; x < cardBackTexture.width; x++)
-        {
-            for (int y = 0; y < cardBackTexture.height; y++)
-            {
-                Color color = Color.black;
-                cardBackTexture.SetPixel(x, y, color);
-            }
-        }
+        cardBackSR.material = dissolveMaterial;
+        imageSR.material = dissolveMaterial;
 
-        cardBackSR.sprite = Sprite.Create(cardBackTexture, new Rect(0, 0, cardBackTexture.width, cardBackTexture.height), new Vector2(0.5f, 0.5f));
-
+        burnMaterial = new Material(burnMaterialTemplate);
+        burnSurface.material = burnMaterial;
+        burnSurface.gameObject.SetActive(false);
     }
 
     void OnMouseEnter()
@@ -126,8 +131,25 @@ public class CardView : MonoBehaviour
         }
         
     }
-    public IEnumerator SetMaterialToDissolve(float duration)
+    public IEnumerator BurnCardAnimation(float duration)
     {
+         // 先渲染一次完整卡牌。
+        captureCamera.enabled = true;
+        captureCamera.Render();
+        captureCamera.enabled = false;
+
+        // RenderTexture 已经由 Camera 写入。
+        burnMaterial.SetTexture(
+            MainTexId,
+            captureCamera.targetTexture
+        );
+
+        Debug.Log("test");
+        // 用合成平面替代原来的多个 Renderer。
+        wrapper.SetActive(false);
+        burnSurface.gameObject.SetActive(true);
+        Debug.Log("test2");
+
         cardBackSR.material = dissolveMaterial;
         imageSR.material = dissolveMaterial;
         float elapsedTime = 0f;
@@ -157,7 +179,6 @@ public class CardView : MonoBehaviour
 
 
             float lerpedDissolve = Mathf.Lerp(mn, mx, elapsedTime / duration);
-            Debug.Log(lerpedDissolve);
 
             MaterialPropertyBlock mpb = new MaterialPropertyBlock();
             mpb.SetFloat("_Cutoff_Height", lerpedDissolve);

@@ -50,7 +50,7 @@ Material:
     - _BUILTIN_QueueControl: 0
     - _BUILTIN_QueueOffset: 0
     - _ColorMask: 15
-    - _Cutoff_Height: -2.63
+    - _Cutoff_Height: -2.96
     - _Direction: 0
     - _Glow_Thickness: 0.2
     - _Noise_Scale: 250
