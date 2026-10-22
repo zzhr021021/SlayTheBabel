@@ -165,13 +165,14 @@ public class CardSystem : Singleton<CardSystem>
     }
     private IEnumerator BurnCard(CardView cardView, bool addToDepletePile, float duration = 2f)
     {
-        if(addToDepletePile)
-        {
-            depletePile.Add(cardView.Card);
-            UpdateCardPileUI();
-        }
-        yield return cardView.BurnCardAnimation(duration);
+        // if(addToDepletePile)
+        // {
+        //     depletePile.Add(cardView.Card);
+        //     UpdateCardPileUI();
+        // }
+        // yield return cardView.BurnCardAnimation(duration);
         Destroy(cardView.gameObject);
+        yield return null;
     }
     private void UpdateCardPileUI()
     {

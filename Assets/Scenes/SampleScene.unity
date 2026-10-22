@@ -356,6 +356,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   splineContainer: {fileID: 601887218}
+  interactionCamera: {fileID: 0}
+  hoverLift: 0.8
+  hoverScale: 1.15
+  hoverAnimationDuration: 0.12
+  hoverSortingOrder: 100
 --- !u!1 &62906416
 GameObject:
   m_ObjectHideFlags: 0
@@ -743,7 +748,7 @@ Transform:
   m_GameObject: {fileID: 169875349}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: -0.1, y: 2.38, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1417,23 +1422,23 @@ MonoBehaviour:
   - m_EditModeType: 1
     m_Knots:
     - Position:
-        x: 6.52
-        y: -2.37
-        z: -0.9742298
+        x: 7.74
+        y: -1.7000003
+        z: -3.0942297
       TangentIn:
         x: -0
         y: -0
-        z: -0.5952447
+        z: -0.7606356
       TangentOut:
         x: 0
         y: 0
-        z: 0.5952447
+        z: 0.7606356
       Rotation:
         value:
-          x: 0.065532476
-          y: -0.64332813
-          z: -0.2673213
-          w: 0.71440446
+          x: 0.10326677
+          y: -0.534732
+          z: -0.25509503
+          w: 0.79895186
     - Position:
         x: 0.84
         y: -0.88
@@ -1453,23 +1458,23 @@ MonoBehaviour:
           z: -0.022547074
           w: 0.71529377
     - Position:
-        x: -4.79
-        y: -2.23
-        z: 0
+        x: -5.8
+        y: -1.98
+        z: -2.2842298
       TangentIn:
         x: -0
         y: -0
-        z: -0.5789594
+        z: -0.7107553
       TangentOut:
         x: 0
         y: 0
-        z: 0.5789594
+        z: 0.7107553
       Rotation:
         value:
-          x: 0.15426621
-          y: -0.6900739
-          z: 0.01089559
-          w: 0.7070229
+          x: -0.15371482
+          y: 0.7981617
+          z: 0.0151929045
+          w: -0.58230484
     m_MetaData:
     - Mode: 0
       Tension: 0.5

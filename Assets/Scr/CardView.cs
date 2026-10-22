@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 using TMPro;
 
 public class CardView : MonoBehaviour
@@ -15,8 +16,14 @@ public class CardView : MonoBehaviour
 
     [SerializeField] private SpriteRenderer cardBackSR;
     [SerializeField] private SpriteRenderer imageSR;
+    [SerializeField] private SortingGroup sortingGroup;
     
     public Card Card{get; private set;}
+    public Transform VisualRoot => wrapper.transform;
+    public Vector3 VisualRestLocalPosition { get; private set; }
+    public Vector3 VisualRestLocalScale { get; private set; }
+
+    private HandView handView;
     private Vector3 dragStartPosition;
     private Quaternion dragStartRotation;
 
@@ -31,6 +38,30 @@ public class CardView : MonoBehaviour
         Shader.PropertyToID("_DissolveAmount");
     private static readonly int MainTexId =
         Shader.PropertyToID("_MainTex");
+
+    private void Awake()
+    {
+        if (sortingGroup == null)
+        {
+            sortingGroup = GetComponent<SortingGroup>();
+        }
+
+        VisualRestLocalPosition = wrapper.transform.localPosition;
+        VisualRestLocalScale = wrapper.transform.localScale;
+    }
+
+    public void BindToHand(HandView owner)
+    {
+        handView = owner;
+    }
+
+    public void SetSortingOrder(int sortingOrder)
+    {
+        if (sortingGroup != null)
+        {
+            sortingGroup.sortingOrder = sortingOrder;
+        }
+    }
 
     public void Setup(Card card)
     {
@@ -48,41 +79,23 @@ public class CardView : MonoBehaviour
         burnSurface.gameObject.SetActive(false);
     }
 
-    void OnMouseEnter()
-    {
-        if (!Interactions.Instance.PlayerCanHover())
-        {
-            return ;
-        }
-        wrapper.SetActive(false);
-        Vector3 pos = new(transform.position.x, -2, 0);
-        CardViewHoverSystem.Instance.Show(Card, pos);
-    }
-    void OnMouseExit()
-    {
-        if (!Interactions.Instance.PlayerCanHover())
-        {
-            return ;
-        }
-        CardViewHoverSystem.Instance.Hide();
-        wrapper.SetActive(true);
-    }
-
     void OnMouseDown()
     {
         if (!Interactions.Instance.PlayerCanInteract())
         {
             return ;
         }
+
+        handView?.ClearHover(true);
+        Interactions.Instance.PlayerIsDragging = true;
+
         if(Card.ManualTargetEffect != null)
         {
             ManualTargetSystem.Instance.StartTargeting(transform.position);
         }
         else
         {
-            Interactions.Instance.PlayerIsDragging = true;
             wrapper.SetActive(true);
-            CardViewHoverSystem.Instance.Hide();
             dragStartPosition = transform.position;
             dragStartRotation = transform.rotation;
             transform.rotation = Quaternion.Euler(0,0,0);
@@ -103,6 +116,7 @@ public class CardView : MonoBehaviour
     {
         if (!Interactions.Instance.PlayerCanInteract())
         {
+            Interactions.Instance.PlayerIsDragging = false;
             return ;
         }
         Debug.Log("Mouse Up");
@@ -114,6 +128,7 @@ public class CardView : MonoBehaviour
                 PlayCardGA playCardGA = new(Card, target);
                 ActionSystem.Instance.Perform(playCardGA);
             }
+            Interactions.Instance.PlayerIsDragging = false;
         }
         else
         {
